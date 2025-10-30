@@ -163,7 +163,7 @@ class CityFinder:
                             'place_id': place['place_id'],
                             'type': place_type,
                             'rating': place.get('rating', 'N/A'),
-                            'vicinity': place.get('vicinity', 'N/A')
+                            'vicinity': place.get('vicinity', 'N/A'),
                         }
                         
 
@@ -189,6 +189,29 @@ class CityFinder:
             print(f"Error searching for cities: {e}")
             return []
     
+    
+    def get_state_abbr(self, city_name: str) -> Optional[str]:
+        """
+        Get the state abbreviation for a given city using Geocoding API.
+        
+        Args:
+            city_name (str): Name of the city
+            
+        Returns:
+            Optional[str]: State abbreviation (e.g., 'NY') or None if not found
+        """
+        try:
+            geocode_result = self.gmaps.geocode(city_name) # type: ignore
+            if geocode_result:
+                for component in geocode_result[0]['address_components']:
+                    if 'administrative_area_level_1' in component['types']:
+                        return component['short_name']
+            return None
+        except Exception as e:
+            print(f"Error getting state abbreviation for '{city_name}': {e}")
+            return None
+
+        
 
 def main():
     """
@@ -225,7 +248,7 @@ def main():
             print(f"   Distance: {city['distance_km']} km")
             print(f"   Coordinates: {city['coordinates']['lat']:.4f}, {city['coordinates']['lng']:.4f}")
             print(f"   Type: {city['type']}")
-            print()
+            print("=" * 50)
     else:
         print("No cities found using nearby search.")
 
